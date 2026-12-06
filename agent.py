@@ -1079,31 +1079,8 @@ def step6_dispatch_reports(final_jobs: list[dict], profile_key: str, profile_map
     print(f"[+] Pipeline Execution Finished Successfully for Profile '{profile_key}'!", flush=True)
 
 
-def is_profile_enabled(profile_filepath: str) -> bool:
-    """Returns False if the profile YAML explicitly sets enabled: false; defaults to True."""
-    if not os.path.exists(profile_filepath):
-        return False
-    try:
-        with open(profile_filepath, "r", encoding="utf-8") as f:
-            data = yaml.safe_load(f)
-        if isinstance(data, dict) and "enabled" in data:
-            val = data["enabled"]
-            if isinstance(val, bool):
-                return val
-            if isinstance(val, str):
-                return val.strip().lower() not in ("false", "0", "no", "off")
-            return bool(val)
-    except Exception as e:
-        print(f"[!] Warning: Could not read enabled status from {profile_filepath}: {e}", flush=True)
-    return True
-
-
 def run_pipeline(profile_filepath: str, settings_filepath: str = "settings.yaml", cli_email_to: str = None):
     """Executes full search and report dispatch pipeline for a single profile."""
-    if not is_profile_enabled(profile_filepath):
-        print(f"[*] Skipping disabled profile: {profile_filepath} (enabled: false)", flush=True)
-        return
-
     print(f"\n========================================================", flush=True)
     print(f"🚀 STARTING PIPELINE RUN FOR PROFILE: {profile_filepath}", flush=True)
     print(f"========================================================\n", flush=True)
@@ -1230,19 +1207,8 @@ def main():
             seen_paths.add(norm)
             unique_profiles.append(path)
 
-    active_profiles = []
-    for path in unique_profiles:
-        if is_profile_enabled(path):
-            active_profiles.append(path)
-        else:
-            print(f"[*] Skipping disabled profile: {path} (enabled: false)", flush=True)
-
-    if not active_profiles:
-        print("[!] No enabled search profiles to execute.", flush=True)
-        return
-
-    print(f"[*] Identified {len(active_profiles)} enabled search profile(s) to execute:", flush=True)
-    for p in active_profiles:
+    print(f"[*] Identified {len(unique_profiles)} search profile(s) to execute:", flush=True)
+    for p in unique_profiles:
         print(f"    - {p}", flush=True)
 
     # Resolve timeout/delay between profiles (default: 120 seconds / 2 minutes)
@@ -1250,7 +1216,7 @@ def main():
     cfg_profile_delay = global_settings.get("scraper", {}).get("profile_delay_seconds", 120)
     profile_delay_seconds = float(os.getenv("PROFILE_DELAY_SECONDS", cfg_profile_delay if cfg_profile_delay is not None else 120))
 
-    for idx, profile_path in enumerate(active_profiles):
+    for idx, profile_path in enumerate(unique_profiles):
         if idx > 0 and profile_delay_seconds > 0:
             print(f"\n[*] Waiting {profile_delay_seconds:.0f} seconds (2 min timeout) before starting next profile...", flush=True)
             time.sleep(profile_delay_seconds)
