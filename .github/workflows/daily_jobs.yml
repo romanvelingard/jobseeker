@@ -2,7 +2,7 @@ name: Run Daily LinkedIn Job Agent
 
 on:
   schedule:
-    - cron: '47 7 * * *'
+    - cron: '47 6 * * *'
   workflow_dispatch:
     inputs:
       profile:
