@@ -134,6 +134,13 @@ class TestJobFilteringAndScoring(unittest.TestCase):
         self.assertEqual(extract_linkedin_job_id("https://www.linkedin.com/jobs/search/?currentJobId=4474243974&geoId=101620261"), "4474243974")
         self.assertIsNone(extract_linkedin_job_id("https://www.indeed.com/viewjob?jk=abcdef123456"))
 
+    def test_profile_enabled_flag(self):
+        from agent import is_profile_enabled
+
+        self.assertTrue(is_profile_enabled("profiles/qa_director.yaml"))
+        self.assertTrue(is_profile_enabled("profiles/procurement.yaml"))
+        self.assertFalse(is_profile_enabled("profiles/shukic.yaml"))
+
 if __name__ == "__main__":
     unittest.main()
 

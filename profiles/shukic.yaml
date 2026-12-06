@@ -44,6 +44,7 @@
 # - Search terms such as "internal products" and "on-call" describe roles
 #   to find. They are not claims about experience; nothing here is a CV.
 name: "Security & Platform Leadership"
+enabled: false
 
 # Recipient Email(s) for this profile
 email_to: "shukiyu@gmail.com"
